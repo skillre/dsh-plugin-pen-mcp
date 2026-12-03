@@ -20,7 +20,8 @@
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./compatibility.json": "./compatibility.json"
   },
   "files": [
     "lib/",
@@ -33,7 +34,8 @@
     "docs/preview.zh.svg",
     "CHANGELOG.md",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "compatibility.json"
   ],
   "publishConfig": {
     "access": "public"

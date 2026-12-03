@@ -106,10 +106,14 @@ dsh --profile dev-test --dump-config
 
 | DSH 版本 | 结果 | 日期 |
 |---|---|---|
-| 0.2.3-alpha.3 | dump-config + 真实挂载启动通过 | 2026-12-03 |
+| 0.2.3-alpha.3 | dump-config + bounded startup + 7 个工具注册全部通过 | 2026-12-03 |
 
-`engines.dsh` 只是安装声明，不是兼容性证据。每次发布前必须在真实挂载的隔离 profile 里验证一次，
-并把版本、日期、结果记在这里。
+`engines.dsh` 只是安装声明，不是兼容性证据。`compatibility.json` 记录实际验证过的证据；
+每次发布前必须在真实挂载的隔离 profile 里验证一次，并同时更新两处。
+
+验证方式：把发布包从 registry 装进一次性 `DSH_HOME`，确认 `--dump-config` 组合出
+`skillre-pen-mcp` 与 `skillre-pen-mcp-server` 两行，再用真实
+`@deepseek-ai/dsh-mcp-client` 加载 patch 里的配置，确认 7 个 `mcp__pen__*` 工具被注册。
 
 ## 权限
 

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "package": "@skillre/dsh-plugin-pen-mcp",
+  "verified": [
+    {
+      "dsh": "0.2.3-alpha.3",
+      "verifiedAt": "2026-12-03",
+      "result": "passed",
+      "checks": ["dump-config", "bounded-startup", "tool-registration"]
+    }
+  ]
+}

@@ -141,3 +141,38 @@ describe('detail documents', () => {
     }
   })
 })
+
+describe('compatibility evidence', () => {
+  const evidence = JSON.parse(read('compatibility.json')) as {
+    package: string
+    verified: Array<{ dsh: string; verifiedAt: string; result: string; checks: string[] }>
+  }
+
+  it('names this package', () => {
+    expect(evidence.package).toBe(manifest.name)
+  })
+
+  it('carries a passed record for a real mount test', () => {
+    expect(evidence.verified.length).toBeGreaterThan(0)
+    const newest = evidence.verified[0]!
+    expect(newest.result).toBe('passed')
+    expect(newest.dsh).toMatch(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+    expect(newest.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(newest.checks).toContain('dump-config')
+    expect(newest.checks).toContain('bounded-startup')
+    // The MCP bundle's whole capability is tool registration; without this
+    // check a broken patch would still record "passed".
+    expect(newest.checks).toContain('tool-registration')
+  })
+
+  it('records a DSH line the declared engine range actually accepts', () => {
+    const [major, minor] = manifest.engines.dsh.match(/>=(\d+)\.(\d+)/)!.slice(1).map(Number)
+    const recorded = evidence.verified[0]!.dsh
+    expect(Number(recorded.split('.')[0])).toBe(major)
+    expect(Number(recorded.split('.')[1])).toBe(minor)
+  })
+
+  it('ships the evidence file in the published package', () => {
+    expect(manifest.files).toContain('compatibility.json')
+  })
+})

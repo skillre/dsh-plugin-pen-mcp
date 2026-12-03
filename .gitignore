@@ -17,3 +17,5 @@ release-artifact/
 Thumbs.db
 .idea/
 .vscode/
+.npmrc.login
+.npm/
