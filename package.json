@@ -1,6 +1,6 @@
 {
   "name": "@skillre/dsh-plugin-pen-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Connects DSH to the Pen (pen.dev) MCP server so the agent can read, design and save .pen documents",
   "icon": "./icon.svg",
   "type": "module",
