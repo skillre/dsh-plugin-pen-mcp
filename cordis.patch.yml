@@ -1,0 +1,33 @@
+# @skillre/dsh-plugin-pen-mcp bundle patch.
+#
+# The bundle ships no business plugin of its own: it is a composition-only
+# bundle whose whole job is one MCP server row. The catalog row id loads this
+# package, so the plugin manager can attribute, disable and remove the bundle
+# as a unit; the second row carries the actual capability.
+#
+# Pen serves its MCP endpoint itself, over a local socket, through the server
+# binary it ships inside the app bundle. `failOnStartupError` is false on
+# purpose: Pen being closed must never abort the harness start. The client keeps
+# retrying, so the tools appear as soon as Pen is running.
+- insert:
+    - id: skillre-pen-mcp
+      name: '@skillre/dsh-plugin-pen-mcp'
+
+    - id: skillre-pen-mcp-server
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        # Tool names are `mcp__pen__<tool>`; changing this breaks session history.
+        serverName: pen
+        transport: stdio
+        # The server binary Pen ships for macOS on Apple silicon. It is not a
+        # PATH executable, so the absolute path is required.
+        command: /Applications/Pen.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64
+        args:
+          - --app
+          - desktop
+        # Pen closed or still booting must not abort the harness start.
+        failOnStartupError: false
+        # The server sends ~4 KB of instructions; the 32,768-byte default is
+        # already ample, so no override. Booting Pen and syncing seven tools can
+        # exceed the client's short default, hence the explicit budget.
+        startupTimeoutMs: 30000

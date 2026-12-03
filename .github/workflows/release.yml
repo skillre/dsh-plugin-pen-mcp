@@ -1,0 +1,188 @@
+name: Release
+
+# Push to main is the only release trigger.
+#
+#   push to main
+#     → bump the patch version and commit it (skipped when the push IS the bump)
+#     → build + verify
+#     → publish to npm           ← one human click: the npm-publish environment
+#     → create the GitHub tag and release
+#
+# There is no version PR and no changeset ceremony. The commit message carries
+# the intent; CHANGELOG.md is written from the commits since the last tag.
+# A breaking change still needs a human to set the major version by hand before
+# pushing — the automation only ever moves the patch digit.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      bumped: ${{ steps.bump.outputs.bumped }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The bump commit is pushed back to main, so the token needs write.
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.13.0
+          package-manager-cache: false
+
+      - name: Bump the patch version unless this push already is the bump
+        id: bump
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+
+          const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+          const head = process.env.HEAD_MESSAGE ?? ''
+          const current = manifest.version
+
+          // The bump commit itself re-enters this workflow; recognising it keeps
+          // the loop finite and makes a re-run idempotent.
+          if (head.startsWith('chore(release):')) {
+            console.log(`already bumped: ${current}`)
+            appendFileSync(process.env.GITHUB_OUTPUT, `version=${current}\n`)
+            appendFileSync(process.env.GITHUB_OUTPUT, 'bumped=false\n')
+            process.exit(0)
+          }
+
+          const [major, minor, patch] = current.split('-')[0].split('.').map(Number)
+          if ([major, minor, patch].some((part) => !Number.isInteger(part))) {
+            throw new Error(`cannot bump non-SemVer version ${current}`)
+          }
+          const next = `${major}.${minor}.${patch + 1}`
+          manifest.version = next
+          writeFileSync('package.json', `${JSON.stringify(manifest, null, 2)}\n`)
+
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${next}\n`)
+          appendFileSync(process.env.GITHUB_OUTPUT, 'bumped=true\n')
+          console.log(`${current} -> ${next}`)
+          NODE
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+
+      - name: Commit and push the bump
+        if: steps.bump.outputs.bumped == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json CHANGELOG.md
+          git commit -m "chore(release): ${{ steps.bump.outputs.version }}"
+          git push
+
+  build:
+    needs: version
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out the bumped commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.13.0
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify
+        run: npm run check
+
+      - name: Pack the publication artifact
+        run: npm pack --json --ignore-scripts
+
+      - name: Upload publication artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: npm-publication
+          path: '*.tgz'
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [version, build]
+    if: ${{ vars.NPM_TRUSTED_PUBLISHING_READY == 'true' }}
+    runs-on: ubuntu-24.04
+    # The single human gate. Remove this line to make publication fully
+    # unattended; it is kept because npm publication is irreversible.
+    environment: npm-publish
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Set up Node.js for npm OIDC
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.13.0
+          package-manager-cache: false
+
+      - name: Require an OIDC-capable npm 11 release
+        run: |
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if(a!==11 || b<5 || (b===5 && c<1)) process.exit(1)" "$(npm --version)"
+
+      - name: Download the packed artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: npm-publication
+
+      - name: Publish with npm Trusted Publishing
+        run: npm publish ./*.tgz --tag "${{ contains(needs.version.outputs.version, '-') && 'next' || 'latest' }}" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
+
+  release:
+    needs: [version, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Create the GitHub tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          if gh api --silent "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" 2>/dev/null; then
+            echo "release ${tag} already exists"
+          else
+            gh release create "${tag}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "@skillre/${GITHUB_REPOSITORY#*/}@${VERSION}" \
+              --generate-notes
+          fi
+
+  bootstrap-required:
+    needs: version
+    if: ${{ vars.NPM_TRUSTED_PUBLISHING_READY != 'true' }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Explain the first-release gate
+        run: |
+          echo 'Publication is disabled until the first manual publish and Trusted Publisher setup are done.'
+          echo 'Then set the repository variable NPM_TRUSTED_PUBLISHING_READY=true.'

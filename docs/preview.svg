@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Tool calls from the agent reach the .pen canvas and its frames inside Pen">
+  <defs>
+    <linearGradient id="pv-pen-window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c3550" />
+      <stop offset="1" stop-color="#1e2538" />
+    </linearGradient>
+    <linearGradient id="pv-agent-frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d7bfd" />
+      <stop offset="1" stop-color="#2257d8" />
+    </linearGradient>
+    <marker id="pv-arrow-head" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#8f97a6" />
+    </marker>
+  </defs>
+
+  <rect x="40" y="44" width="252" height="208" rx="16" fill="url(#pv-pen-window)" />
+  <circle cx="62" cy="64" r="4.4" fill="#7d879c" />
+  <circle cx="78" cy="64" r="4.4" fill="#7d879c" opacity="0.7" />
+  <circle cx="94" cy="64" r="4.4" fill="#7d879c" opacity="0.45" />
+
+  <rect x="64" y="88" width="86" height="140" rx="10" fill="#ffffff" />
+  <rect x="76" y="102" width="46" height="8" rx="4" fill="#4a6fd4" />
+  <rect x="76" y="118" width="62" height="5" rx="2.5" fill="#c3cede" />
+  <rect x="76" y="130" width="52" height="5" rx="2.5" fill="#c3cede" />
+  <rect x="76" y="150" width="62" height="30" rx="7" fill="#e6ecf8" />
+  <rect x="76" y="190" width="62" height="26" rx="7" fill="#e6ecf8" />
+  <rect x="162" y="88" width="108" height="88" rx="10" fill="#ffffff" />
+  <rect x="174" y="102" width="38" height="7" rx="3.5" fill="#4a6fd4" />
+  <rect x="174" y="117" width="84" height="5" rx="2.5" fill="#c3cede" />
+  <rect x="174" y="129" width="66" height="5" rx="2.5" fill="#c3cede" />
+  <rect x="174" y="148" width="34" height="16" rx="5" fill="#4a6fd4" />
+
+  <rect x="59" y="83" width="96" height="150" rx="13" fill="none" stroke="#7fa2f0" stroke-width="2.4" stroke-dasharray="7 6" />
+  <rect x="55.4" y="79.4" width="7.2" height="7.2" rx="1.6" fill="#ffffff" stroke="#4a6fd4" stroke-width="1.8" />
+  <rect x="151.4" y="228.4" width="7.2" height="7.2" rx="1.6" fill="#ffffff" stroke="#4a6fd4" stroke-width="1.8" />
+
+  <path d="M312 148 H368" stroke="#8f97a6" stroke-width="4" stroke-linecap="round" marker-start="url(#pv-arrow-head)" marker-end="url(#pv-arrow-head)" />
+
+  <rect x="390" y="48" width="218" height="200" rx="16" fill="url(#pv-agent-frame)" />
+  <circle cx="418" cy="78" r="7" fill="#ffffff" opacity="0.95" />
+  <rect x="434" y="74" width="96" height="8" rx="4" fill="#ffffff" opacity="0.95" />
+  <rect x="414" y="104" width="170" height="30" rx="9" fill="#ffffff" opacity="0.95" />
+  <rect x="426" y="112" width="14" height="14" rx="4" fill="#2f6df6" />
+  <rect x="450" y="113" width="104" height="5" rx="2.5" fill="#8fafe8" />
+  <rect x="450" y="122" width="66" height="5" rx="2.5" fill="#c2d4f6" />
+  <rect x="414" y="150" width="170" height="30" rx="9" fill="#ffffff" opacity="0.95" />
+  <rect x="426" y="158" width="14" height="14" rx="4" fill="#2f6df6" />
+  <rect x="450" y="159" width="118" height="5" rx="2.5" fill="#8fafe8" />
+  <rect x="450" y="168" width="54" height="5" rx="2.5" fill="#c2d4f6" />
+  <rect x="414" y="196" width="170" height="30" rx="9" fill="#ffffff" opacity="0.95" />
+  <rect x="426" y="204" width="14" height="14" rx="4" fill="#2f6df6" />
+  <rect x="450" y="205" width="92" height="5" rx="2.5" fill="#8fafe8" />
+  <rect x="450" y="214" width="76" height="5" rx="2.5" fill="#c2d4f6" />
+</svg>

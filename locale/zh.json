@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pen 设计画布",
+    "description": "在已打开的 Pen 应用里读取、设计和保存 .pen 应用界面。需要 Pen 处于运行状态；7 个 pen 工具以 mcp__pen__* 暴露。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pen design canvas",
+    "description": "Read, design and save .pen app screens in the running Pen app from DSH; the seven pen tools appear while Pen is open.",
+    "detail": "docs/DETAIL.md"
+  }
+}

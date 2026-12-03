@@ -1,0 +1,82 @@
+{
+  "name": "@skillre/dsh-plugin-pen-mcp",
+  "version": "0.1.0",
+  "description": "Connects DSH to the Pen (pen.dev) MCP server so the agent can read, design and save .pen documents",
+  "icon": "./icon.svg",
+  "type": "module",
+  "license": "MIT",
+  "author": "skillre",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "packageManager": "npm@11.21.2",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/preview.svg",
+    "docs/preview.zh.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skillre/dsh-plugin-pen-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/skillre/dsh-plugin-pen-mcp/issues"
+  },
+  "homepage": "https://github.com/skillre/dsh-plugin-pen-mcp#readme",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "cordis",
+    "mcp",
+    "pen",
+    "design",
+    "canvas"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "pack:check": "npm run build && publint && npm pack --dry-run --json --ignore-scripts",
+    "check": "npm run typecheck && npm test && npm run pack:check",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@types/node": "^24.13.3",
+    "publint": "^0.3.24",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.8"
+  }
+}
